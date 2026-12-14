@@ -385,15 +385,15 @@ graph LR
 **docker-compose.yaml ——`docker compose up --build`——> Application containers running ——`docker compose down --volumes`——> Containers stopped and removed**
 :::
 
-| Image        | Container | Process |
-| ------------ | --------- | ------- |
-| create →     |           |         |
-|              | start →   |         |
-|              |           | execute |
-|              | stop ←    |         |
-| remove ←     |           |         |
-|              | run →→←   |         |
-| run -rm →→←← |           |         |
+| Image         | Container | Process |
+| ------------- | --------- | ------- |
+| create →      |           |         |
+|               | start →   |         |
+|               |           | execute |
+|               | stop ←    |         |
+| remove ←      |           |         |
+|               | run →→←   |         |
+| run --rm →→←← |           |         |
 
 [source](https://stackoverflow.com/a/61554030/4034572)
 
@@ -521,7 +521,7 @@ docker run --rm -it ubuntu:22.04 bash
 - `--name`: assign a name to reference the container, eg `--name myapp`.
 - `-e`/`--env`: pass environment variables, eg `-e SOME_VAR=xyz`.
 - `-p`/`--publish`: publish a container's port to the host, eg `-p 5433:5432` or `-p 80:8080`.
-- `-rm`: automatically remove the container and its associated anonymous volumes when it exits. No need to run `docker container rm <container>` afterwards.
+- `--rm`: automatically remove the container and its associated anonymous volumes when it exits. No need to run `docker container rm <container>` afterwards.
 
 [List](https://docs.docker.com/reference/cli/docker/container/ls/) running containers:
 
@@ -629,7 +629,7 @@ On a directory with a `Dockerfile`, run:
 
 - Build: `docker build --tag <image-name> .`
   - Doing `docker images` (or `docker image ls`) should show the image now
-- Run: `docker run <image-name> [-rm]`
+- Run: `docker run [--rm] <image-name>`
   - Doing `docker ps` (if running) or `docker ps -a` (if stopped) should show the container and it's ID, name etc.
 - Stop container: `docker container stop <container>` and `docker container rm <container>`
   - Afterwards use `docker start <container-id>` or `docker start <container-name>` to start it again
