@@ -24,6 +24,8 @@ GitHub Copilot is moving to usage-based billing - https://github.blog/news-insig
 
 How to prevent "enter" from sending text to Copilot chat and instead create a new line? - https://github.com/orgs/community/discussions/86624
 
+Compare model results - https://code.visualstudio.com/updates/v1_143#_compare-model-results-preview
+
 ## Custom instructions
 
 Customization options at a glance - https://code.visualstudio.com/docs/copilot/concepts/customization#_customization-options-at-a-glance
@@ -341,14 +343,6 @@ https://docs.github.com/en/copilot/how-tos/chat-with-copilot/get-started-with-ch
 - `/tests Generate unit tests for this function. Validate both success and failure, and include edge cases.`
 - `/tests using the Jest framework`
 - `/tests ensure the function rejects an empty list`
-
-## `/new`
-
-https://docs.github.com/en/copilot/how-tos/chat-with-copilot/get-started-with-chat#set-up-a-new-project
-
-- `/new react app with typescript`
-- `/new python django web application`
-- `/new node.js express server`
 
 ## Add models
 

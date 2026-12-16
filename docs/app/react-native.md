@@ -373,6 +373,13 @@ Fix scroll bar in the middle of screen: `scrollIndicatorInsets={{ right: 1 }}`. 
   - New Shared Animation Backend (experimental)
   - New DevTools features
   - Metro dev server can now accept a TLS configuration object, enabling HTTPS (and WSS for Fast Refresh) during development — useful for testing APIs that enforce secure connections
+- [0.86 2026/06](https://reactnative.dev/blog/2026/06/11/react-native-0.86)
+  - Change https://github.com/facebook/react-native/ to https://github.com/react/react-native
+  - React Native DevTools supports light/dark mode emulation
+- [0.87 2026/08](https://reactnative.dev/blog/2026/08/11/react-native-0.87)
+  - Experimental Swift Package Manager support for iOS
+- [0.88 2026/10](https://reactnative.dev/blog/2026/10/19/react-native-0.88)
+  - Variable fonts
 
 ## Upgrading
 

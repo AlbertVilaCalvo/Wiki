@@ -26,6 +26,15 @@ uv is the best thing to happen to the Python ecosystem in a decade - https://new
 
 Install either with Brew (`brew install uv`) or with the [standalone installer](https://docs.astral.sh/uv/getting-started/installation/#standalone-installer).
 
+## Open Python REPL
+
+```shell
+uv run python
+```
+
+This works in any folder, no need to have an `uv` project.
+Run `exit()` or `quit()` to leave.
+
 ## Manage Python versions
 
 ```shell
@@ -43,21 +52,25 @@ uv: running a script with dependencies - https://news.ycombinator.com/item?id=44
 ```shell
 uv run --no-project --with-requirements requirements.txt main.py
 uv run --with requests main.py
+uv run --with-requirements requirements.txt uvicorn app.main:app --reload
 ```
 
 ## Projects
 
 https://docs.astral.sh/uv/guides/projects/
 
-Create new project:
+Create new project with [`uv init`](https://docs.astral.sh/uv/reference/cli/#uv-init):
 
 ```shell
-uv init --bare
+# uv init [OPTIONS] [PATH]
+uv init # Creates files in the current directory
+uv init myproject # Creates files in the `myproject/` directory
+uv init --name myproject # Needed only if the folder name is different than the project name
+uv init --bare # Only create a pyproject.toml
+uv init --python ">=3.14" --no-package myproject
 ```
 
-You can also do `uv init myproject --bare` (and `cd myproject`) which creates the project in a new directory `myproject/`.
-
-With `--bare` it only creates a `pyproject.toml` file.
+With `--bare` it only creates the `pyproject.toml` file.
 Without `--bare` it creates:
 
 ```
@@ -69,7 +82,20 @@ README.md
 src/myproject/__init__.py
 ```
 
-Add dependency:
+Without `--bare` and `--no-package` it creates:
+
+```
+.git
+.gitignore
+.python-version
+main.py
+pyproject.toml
+README.md
+```
+
+Use `uv run main.py` to run the project.
+
+Add dependency (updates `pyproject.toml`, creates/updates `uv.lock` and creates `.venv` if necessary):
 
 ```shell
 uv add <package>
@@ -81,7 +107,7 @@ Remove dependency:
 uv remove <package>
 ```
 
-Install dependencies:
+Install dependencies from `pyproject.toml` (creates `.venv`):
 
 ```shell
 uv sync

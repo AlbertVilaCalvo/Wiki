@@ -20,7 +20,7 @@ Environment:
 
 Dependencies / package manager:
 
-- [uv](https://github.com/astral-sh/uv) - An extremely fast Python package and project manager, written in Rust
+- [github.com/astral-sh/uv](https://github.com/astral-sh/uv) - An extremely fast Python package and project manager, written in Rust
 - [github.com/pypa/pipenv](https://github.com/pypa/pipenv) - Python Development Workflow for Humans (Pipfile.lock)
 - [github.com/python-poetry/poetry](https://github.com/python-poetry/poetry) - Python dependency management and packaging made easy
 - [github.com/jazzband/pip-tools](https://github.com/jazzband/pip-tools) - A set of tools to keep your pinned Python dependencies fresh (requirements.in)
@@ -32,9 +32,12 @@ Linter:
 - [github.com/astral-sh/ruff](https://github.com/astral-sh/ruff) - An extremely fast Python linter and code formatter, written in Rust - https://www.thoughtworks.com/radar/tools/ruff
 - [github.com/pylint-dev/pylint](https://github.com/pylint-dev/pylint)
 
-Type checker:
+Type checker (static typing):
 
+- Docs: https://typing.python.org/en/latest/ - https://github.com/python/typing
+  - Conformance results: https://htmlpreview.github.io/?https://github.com/python/typing/blob/main/conformance/results/results.html
 - [astral-sh/ty](https://github.com/astral-sh/ty) - An extremely fast Python type checker and language server, written in Rust
+- zuban - https://zubanls.com - https://github.com/zubanls/zuban
 - [github.com/microsoft/pyright](https://github.com/microsoft/pyright) - Static Type Checker for Python
 - [MyPy](https://github.com/python/mypy) - Optional static typing for Python
 - [Pyrefly](https://pyrefly.org/) - A fast Python type checker written in Rust
@@ -44,6 +47,16 @@ Formatter:
 
 - [github.com/psf/black](https://github.com/psf/black) - The uncompromising Python code formatter
 - [github.com/astral-sh/ruff](https://github.com/astral-sh/ruff) - An extremely fast Python linter and code formatter, written in Rust - https://www.thoughtworks.com/radar/tools/ruff
+
+VSCode extensions:
+
+- Python: https://marketplace.visualstudio.com/items?itemName=ms-python.python
+  - This extension installs:
+  - Pylance (language server, IntelliSense): https://marketplace.visualstudio.com/items?itemName=ms-python.vscode-pylance
+  - Python Debugger (debugpy): https://marketplace.visualstudio.com/items?itemName=ms-python.debugpy
+  - Python Environments (new): https://marketplace.visualstudio.com/items?itemName=ms-python.vscode-python-envs → You don't need it!
+- Mypy Type Checker: https://marketplace.visualstudio.com/items?itemName=ms-python.mypy-type-checker
+- Ruff: https://marketplace.visualstudio.com/items?itemName=charliermarsh.ruff
 
 ## Steps to create a Python project
 

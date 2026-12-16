@@ -10,6 +10,10 @@ https://github.com/gnachman/iTerm2
 
 https://github.com/gnachman/iterm2-website
 
+:::tip
+Run `open . -a iTerm` to open the current folder in a new iTerm tab. This is useful if you are using the VSCode terminal and want to quickly switch to iTerm.
+:::
+
 ## Color schemes
 
 https://iterm2colorschemes.com - https://github.com/mbadolato/iTerm2-Color-Schemes

@@ -58,6 +58,8 @@ https://github.com/spark - https://docs.github.com/en/copilot/tutorials/easy-app
 
 Why I'm Betting Against AI Agents in 2025 (Despite Building Them) - https://utkarshkanwat.com/writing/betting-against-agents
 
+https://github.com/affaan-m/ECC - https://ecc.tools/ - https://affaanmustafa.com - https://note.com/nobel/n/n87abd9871ecb?hl=en - https://www.instagram.com/p/DeO1PRYgGZx/
+
 ## Models
 
 AI model comparison - https://docs.github.com/en/copilot/reference/ai-models/model-comparison
@@ -77,6 +79,8 @@ https://arena.ai/leaderboard/agent
 https://artificialanalysis.ai
 
 https://benchlm.ai
+
+https://cursor.com/cursorbench
 
 https://deepswe.datacurve.ai
 
@@ -315,6 +319,8 @@ https://github.com/Jeffallan/claude-skills
 
 https://github.com/vercel-labs/agent-skills/ - https://www.skills.sh/vercel-labs/agent-skills
 
+https://code.visualstudio.com/docs/agent-customization/agent-skills
+
 Examples:
 
 - https://github.com/Jeffallan/claude-skills/tree/main/skills
@@ -330,6 +336,8 @@ https://agents.md
 https://learn.chatgpt.com/docs/agent-configuration/agents-md
 
 https://developer.android.com/studio/gemini/agent-files
+
+Chat Customizations Evaluations - VScode extension for analyzing and improving AI prompt files - https://marketplace.visualstudio.com/items?itemName=ms-vscode.vscode-chat-customizations-evaluations - https://github.com/microsoft/vscode-chat-customizations-evaluation - See video at https://code.visualstudio.com/updates/v1_118#_chat-customizations-evaluation-extension
 
 Examples:
 

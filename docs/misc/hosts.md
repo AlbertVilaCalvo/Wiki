@@ -17,6 +17,12 @@ python3 updateHostsFile.py [--backup]
 cd ~/Informàtica/hosts && gco -- . && ggpull && python3 updateHostsFile.py
 ```
 
+With `uv`:
+
+```shell
+cd ~/Informàtica/hosts && gco -- . && ggpull && uv run --no-project --with-requirements requirements.txt updateHostsFile.py
+```
+
 ## Error ModuleNotFoundError: No module named 'requests'
 
 If the error "ModuleNotFoundError: No module named 'requests'" is thrown when running `updateHostsFile.py`, then install the required dependencies: requests.

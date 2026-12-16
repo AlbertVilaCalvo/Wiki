@@ -50,7 +50,7 @@ https://code.visualstudio.com/docs/editing/userdefinedsnippets
 
 https://stackoverflow.com/questions/29995863/how-to-add-custom-code-snippets-in-vscode
 
-To create a snippet, type Shift+Cmd+P and type "snippets". Select "Snippets: Configure Snippets", and then select a language (eg Markdown) from the list.
+To create a snippet, type Cmd+Shift+P and type "snippets". Select "Snippets: Configure Snippets", and then select a language (eg Markdown) from the list.
 
 By default you need to do Ctrl+Space to trigger it, and then return/tab to expand! You can enable tab completion, which expands the snippet automatically, with `"editor.tabCompletion": "on"` or `"editor.tabCompletion": "onlySnippets"`.
 
@@ -118,7 +118,7 @@ See more React examples in these extensions:
 
 ## Settings
 
-Open `settings.json` file: Cmd+Shift+P and pick 'Open User Settings (JSON)' [source](https://stackoverflow.com/questions/65908987/how-can-i-open-visual-studio-codes-settings-json-file)
+Open `settings.json` file: Cmd+Shift+P and select 'Preferences: Open User Settings (JSON)' [source](https://stackoverflow.com/questions/65908987/how-can-i-open-visual-studio-codes-settings-json-file)
 
 Explorer: avoid automatically revealing a file in the when we open it: Features → Explorer → Auto Reveal false.
 

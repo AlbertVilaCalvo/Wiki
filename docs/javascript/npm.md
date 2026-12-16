@@ -320,6 +320,8 @@ When you run `npm run format`, it will first run `preformat`, then `format`, and
 
 ### Disable lifecycle scripts
 
+RFC Make install scripts opt-in - https://github.com/npm/rfcs/pull/868
+
 https://pnpm.io/blog/2025/12/05/newsroom-npm-supply-chain-security
 
 > The attack used preinstall scripts to steal credentials, install persistent backdoors, and in some cases wipe entire developer environments.

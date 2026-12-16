@@ -4,7 +4,7 @@ title: Billing & Pricing
 
 https://aws.amazon.com/aws-cost-management
 
-Billing dashboard (old page): https://console.aws.amazon.com/billing/home
+Billing Dashboard (old page): https://console.aws.amazon.com/billing/home
 
 ## Billing
 
@@ -25,23 +25,33 @@ Docs:
 
 ### Enable PDF invoices delivery by email
 
-Navigate to [Billing preferences](https://console.aws.amazon.com/billing/home#/preferences) (click 'Billing and Cost Management home' at the top right drop-down → 'Billing Preferences' at the left menu), and enable 'PDF invoices delivery by email'.
+Navigate to [Billing preferences](https://console.aws.amazon.com/costmanagement/home#/preferences) (click 'Billing and Cost Management home' at the top right drop-down → 'Billing Preferences' at the left menu), and enable 'PDF invoices delivery by email'.
 
 ### Enable Free tier alerts
 
-Navigate to [Billing preferences](https://console.aws.amazon.com/billing/home#/preferences) (click 'Billing and Cost Management home' at the top right drop-down → 'Billing Preferences' at the left menu), and enable 'AWS Free Tier alerts'.
+Navigate to [Billing preferences](https://console.aws.amazon.com/costmanagement/home#/preferences) (click 'Billing and Cost Management home' at the top right drop-down → 'Billing Preferences' at the left menu), and enable 'AWS Free Tier alerts'.
 
 If you don't specify an email, alerts will be sent the to the root user email.
 
 ### Create Budget and enable CloudWatch billing alarm/alert
 
-Navigate to [Billing preferences](https://console.aws.amazon.com/billing/home#/preferences) (click 'Billing and Cost Management home' at the top right drop-down → 'Billing Preferences' at the left menu), and enable 'Receive CloudWatch billing alerts'.
+Navigate to [Billing preferences](https://console.aws.amazon.com/costmanagement/home#/preferences) (click 'Billing and Cost Management home' at the top right drop-down → 'Billing Preferences' at the left menu), and enable 'Receive CloudWatch billing alerts'.
 
 Afterwards, navigate to 'Budgets' (at the left menu) and click 'Create a budget'. Choose 'Monthly cost budget'. Set the budget name (eg "$30 Monthly Cost Budget"), the 'budgeted amount ($)' and the 'Email recipients'. Finally click 'Create budget'.
 
 :::tip
 Is better to create multiple alarms, like $10, $15, $20…
 :::
+
+## Free tier
+
+:::tip
+At the [Free tier](https://console.aws.amazon.com/costmanagement/home#/freetier) page you can track all of your usage across all AWS services offering Free Tier.
+:::
+
+https://aws.amazon.com/free/
+
+How do I make sure I don't incur charges when I'm using the AWS Free Tier? - https://aws.amazon.com/premiumsupport/knowledge-center/free-tier-charges/
 
 ## Pricing
 
@@ -54,11 +64,6 @@ https://calculator.s3.amazonaws.com/index.html
 Cost Explorer - https://aws.amazon.com/aws-cost-management/aws-cost-explorer/
 
 AWS Billing and Cost Management Documentation - https://docs.aws.amazon.com/account-billing/index.html
-
-Free tier:
-
-- https://aws.amazon.com/free/
-- How do I make sure I don't incur charges when I'm using the AWS Free Tier? https://aws.amazon.com/premiumsupport/knowledge-center/free-tier-charges/
 
 Infracost - Cloud cost estimates for Terraform in pull requests - https://github.com/infracost/infracost - https://www.infracost.io
 
