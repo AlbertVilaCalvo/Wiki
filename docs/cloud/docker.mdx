@@ -287,7 +287,7 @@ We inherit many things from parent layers:
 
 Note that you can override all these things. Use `docker image inspect ubuntu:22.04`, at the "Config" field, to see the details.
 
-What you don’t inherit:
+What you don't inherit:
 
 - `ARG` values. `ARG` is only available at build time, not passed into runtime unless explicitly forwarded into `ENV`.
 
@@ -318,9 +318,9 @@ When you run `docker build -t myapp -f Dockerfile .`, Docker goes through the `D
 - Create a temporary container from the current image (either the base image or the last intermediate image).
   - This container is not visible unless you use `--progress=plain`, but you need to disable Buildkit, see [Getting docker build to show IDs of intermediate containers](https://stackoverflow.com/questions/65614378/getting-docker-build-to-show-ids-of-intermediate-containers).
 - Run the instruction inside that container:
-  - If it’s a `RUN` → execute the command.
-  - If it’s a `COPY` / `ADD` → copy files into the container’s filesystem.
-  - If it’s a metadata instruction (`ENV`, `WORKDIR`, etc.) → just update config in the image JSON.
+  - If it's a `RUN` → execute the command.
+  - If it's a `COPY` / `ADD` → copy files into the container's filesystem.
+  - If it's a metadata instruction (`ENV`, `WORKDIR`, etc.) → just update config in the image JSON.
 - Commit the container: snapshot its filesystem into a new read-only image layer. Think of this as Docker doing an internal `docker commit`. That snapshot becomes the new current image.
 - Throw away the temporary container. Only the new layer (the diff) is kept.
 
@@ -331,6 +331,8 @@ When you run `docker build -t myapp -f Dockerfile .`, Docker goes through the `D
 - The image you tagged (eg myapp:3.2) points to the top of that stack.
 
 ## Workflow
+
+[See CLI commands](#dockerfile-workflow)
 
 ```mermaid
 graph TD
@@ -382,8 +384,87 @@ graph LR
 :::
 
 :::tip Docker Compose Workflow
-**docker-compose.yaml ——`docker compose up --build`——> Application containers running ——`docker compose down --volumes`——> Containers stopped and removed**
+docker-compose.yaml ——`docker compose up --build`——> Application containers running ——`docker compose down --volumes`——> Containers stopped and removed
 :::
+
+<img src="/img/docker-workflow-mermaid-elk.svg" alt="Docker workflow" title="Docker workflow" width="1050" loading="lazy"/>
+
+{/* This is the source code for the Mermaid diagram above:
+<div style={{ backgroundColor: '#ffffff', padding: '16px' }}>
+
+```mermaid
+---
+config:
+  layout: elk
+  theme: base
+  htmlLabels: true
+  themeVariables:
+    background: '#ffffff'
+    lineColor: '#333842'
+    edgeLabelBackground: '#03111e'
+    textColor: '#263238'
+    fontFamily: 'Arial, sans-serif'
+  themeCSS: |
+    .nodeLabel, .edgeLabel, .edgeLabel .labelBkg {
+      font-family: Arial, sans-serif !important;
+      font-size: 16px;
+    }
+    .edgeLabel .labelBkg {
+      background: #03111e;
+      border: 1px solid #24547b;
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+    .edgeLabel .labelBkg .edgeLabel,
+    .edgeLabel .labelBkg p {
+      background: transparent;
+      color: #a3d8ff !important;
+      font-weight: 600;
+      margin: 0;
+    }
+  flowchart:
+    nodeSpacing: 75
+    rankSpacing: 95
+---
+flowchart TD
+    Image("Image")
+    Created("<b>Created container</b><br/>Main process has yet to start")
+    Running("<b>Running container</b><br/>Main process is executing")
+    Paused("<b>Paused container</b><br/>Processes are suspended")
+    Stopped("<b>Stopped container</b><br/>Main process has exited")
+    Removed("Container removed")
+    NewImage("New image")
+
+    Image -->|create| Created
+    Image -->|"run [--rm]"| Running
+    Created -->|start| Running
+    Created -->|rm| Removed
+
+    Running -->|restart| Running
+    Running -->|pause| Paused
+    Paused -->|unpause| Running
+    Running -->|rm -f| Removed
+    Running -.->|"--rm: auto-removed on stop or process exit"| Removed
+    Running -->|"stop / kill / exit"| Stopped
+    Stopped -->|start| Running
+    Stopped -->|rm| Removed
+    Stopped -->|commit| NewImage
+    Running -->|commit| NewImage
+
+    classDef image fill:#E91E63,stroke:#333842,stroke-width:2px,color:#fff,font-weight:bold
+    classDef running fill:#2196F3,stroke:#333842,stroke-width:2px,color:#fff
+    classDef inactive fill:#FFCC80,stroke:#333842,stroke-width:2px,color:#333
+    classDef removed fill:#E0E0E0,stroke:#333842,stroke-width:2px,color:#333,font-weight:bold
+
+    class Image,NewImage image
+    class Running running
+    class Created,Paused,Stopped inactive
+    class Removed removed
+
+    linkStyle default stroke-width:2px
+```
+</div>
+*/}
 
 | Image         | Container | Process |
 | ------------- | --------- | ------- |
@@ -690,6 +771,7 @@ On a directory with a `Dockerfile`, run:
 
 - Build: `docker build --tag <image-name> .`
   - Doing `docker images` (or `docker image ls`) should show the image now.
+  - If the file name is not `Dockerfile`, use `-f/--file`: `docker build --file <file-name> --tag <image-name> .`. You can use a URL to a remote Dockerfile.
 - Run: `docker run [--rm] <image-name>`
   - Doing `docker ps` (if running) or `docker ps -a` (if stopped) should show the container and it's ID, name, etc.
 - Stop container: `docker container stop <container>`
@@ -701,6 +783,10 @@ On a directory with a `Dockerfile`, run:
 - Delete image: `docker image rm <image-id>` (get the id with `docker images` or `docker image ls`).
 
 ### Docker Compose workflow
+
+:::tip Docker Compose Workflow
+docker-compose.yaml ——`docker compose up --build`——> Application containers running ——`docker compose down --volumes`——> Containers stopped and removed
+:::
 
 docker-compose up, down, stop and start difference - https://stackoverflow.com/questions/46428420/docker-compose-up-down-stop-start-difference
 
@@ -1194,7 +1280,7 @@ Do not do OS level upgrades like `RUN apt-get upgrade`, `RUN apt-get dist-upgrad
 
 - Is not deterministic/reproducible. Dockerfiles should produce the same image today and in 6 months (given the same base image). If you run `RUN apt-get dist-upgrade`, the contents of your image depend on the state of upstream package repositories at build time. That means two builds of the same Dockerfile may result in different images.
 - Bloats image size. `dist-upgrade` or `yum update` pulls down all available updates, including things unrelated to your application. Install only what you need.
-- Layers cache poorly. OS upgrades modify tons of files, and this makes Docker’s build cache less effective — almost every package changes, so you invalidate the layer every build.
+- Layers cache poorly. OS upgrades modify tons of files, and this makes Docker's build cache less effective — almost every package changes, so you invalidate the layer every build.
 - It complicates security scanning. Most teams rely on base image updates (from upstream maintainers) to receive security patches. If you `dist-upgrade`, you diverge from that baseline. This makes vulnerability scans noisy because your image no longer matches what scanners expect from the official base image.
 
 ### Heredoc
@@ -1314,6 +1400,10 @@ https://stackoverflow.com/questions/39597925/how-do-i-set-environment-variables-
 
 Use `docker inspect <image>` (or `docker images inspect <image>`) to view the environment variables set in the image.
 
+### TODO `CMD` vs `ENTRYPOINT`
+
+TODO
+
 ### `EXPOSE`
 
 https://docs.docker.com/reference/dockerfile/#expose
@@ -1388,10 +1478,10 @@ Helps reduce image size and speeds up builds. It also avoids leaking secrets.
 When you run `docker build .` Docker creates a "build context". This build context contains _all_ the files in your current directory (`.`) that are not excluded with a `.dockerignore` file.
 When you do `COPY hello.txt .` in your Dockerfile, Docker copies just that file _from the build context_ (not from your current directory) to the image, but all the other files in your project that are not excluded in the `.dockerignore` are still loaded in the build context.
 The Docker CLI must `tar` up the entire build context and send it to the Docker daemon, which takes memory _and_ time.
-For example, if you have a 500 MB `node_modules` or `.git` folder, that’s a lot of wasted transfer.
+For example, if you have a 500 MB `node_modules` or `.git` folder, that's a lot of wasted transfer.
 So the build context should contain only the necessary files, no more.
 
-In addition, a `.dockerignore` speeds up caching and rebuilds. Docker caches layers based on the checksum of the inputs. If files that aren’t needed in the build change, they will invalidate the cache unnecessarily. A `.dockerignore` also prevents accidentally copying junk (logs, build artifacts) and sensitive information (secrets) into the image.
+In addition, a `.dockerignore` speeds up caching and rebuilds. Docker caches layers based on the checksum of the inputs. If files that aren't needed in the build change, they will invalidate the cache unnecessarily. A `.dockerignore` also prevents accidentally copying junk (logs, build artifacts) and sensitive information (secrets) into the image.
 
 Common things to ignore:
 
