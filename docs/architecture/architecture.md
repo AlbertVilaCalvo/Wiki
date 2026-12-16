@@ -43,7 +43,15 @@ Every system has a hot path - https://www.linkedin.com/posts/raul-junco_every-sy
 Change Data Capture (CDC) - Outbox Pattern - https://www.linkedin.com/posts/raul-junco_i-have-seen-this-mistake-in-production-the-activity-7434222637809033216-dUU3/
 
 <figure>
-  <img src="/img/rauljunco-3-patterns-to-deal-with-eventual-consistency.jpg" alt="3 patterns to deal with Eventual Consistency" title="3 patterns to deal with Eventual Consistency" width="850" loading="lazy"/>
+  <img
+    src="/img/rauljunco-3-patterns-to-deal-with-eventual-consistency.jpg"
+    alt="3 patterns to deal with Eventual Consistency"
+    title="3 patterns to deal with Eventual Consistency"
+    width="1280"
+    height="1790"
+    style={{ width: '850px', maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
   <figcaption>Source: <a href="https://www.linkedin.com/posts/raul-junco_i-have-seen-this-mistake-in-production-the-activity-7434222637809033216-dUU3/">LinkedIn</a></figcaption>
 </figure>
 

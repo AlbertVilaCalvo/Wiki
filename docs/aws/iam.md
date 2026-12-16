@@ -66,7 +66,15 @@ IAM is a **global service**. Notice you cannot select any region at the top-righ
   - IAM roles
 
 <figure>
-  <img src="/img/aws-iam-terms-2.png" alt="AWS IAM terms" title="AWS IAM terms" loading="lazy"/>
+  <img
+    src="/img/aws-iam-terms-2.png"
+    alt="AWS IAM terms"
+    title="AWS IAM terms"
+    width="440"
+    height="371"
+    style={{ maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
   <figcaption>Source: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_identity-management.html#intro-structure-terms">AWS Documentation</a></figcaption>
 </figure>
 

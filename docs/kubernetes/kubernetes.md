@@ -147,7 +147,15 @@ https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-concepts.html
   - Names of resources need to be unique within a namespace, but not across namespaces.
 
 <figure>
-  <img src="/img/Kubernetes-objects.png" alt="Kubernetes objects" title="Kubernetes objects" width="850" loading="lazy"/>
+  <img
+    src="/img/Kubernetes-objects.png"
+    alt="Kubernetes objects"
+    title="Kubernetes objects"
+    width="1778"
+    height="1044"
+    style={{ width: '850px', maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
   <figcaption>Source: <a href="https://aws-experience.com/emea/iberia/learning-hub/media/88a07ed3-47b4-459a-bbab-7527bd7c6497">AWS Experience</a></figcaption>
 </figure>
 
@@ -188,7 +196,15 @@ A cluster is managed by the control plane (called master in the past), which exp
 The control plane is responsible for maintaining the desired state of the cluster, such as which applications are running and which container images they use. ([source](https://www.redhat.com/en/topics/containers/what-is-kubernetes))
 
 <figure>
-  <img src="/img/Kubernetes-components.png" alt="Kubernetes components" title="Kubernetes components" loading="lazy"/>
+  <img
+    src="/img/Kubernetes-components.png"
+    alt="Kubernetes components"
+    title="Kubernetes components"
+    width="2122"
+    height="1064"
+    style={{ maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
   <figcaption>Source: <a href="https://aws-experience.com/emea/iberia/learning-hub/media/88a07ed3-47b4-459a-bbab-7527bd7c6497">AWS Experience</a></figcaption>
 </figure>
 
@@ -369,7 +385,15 @@ For the Love of God, Stop Using CPU Limits on Kubernetes - https://home.robusta.
 > Memory is different because it is non-compressible - once you give memory you can't take it away without killing the process.
 
 <figure>
-  <img src="/img/Kubernetes-CPU-limits.webp" alt="Kubernetes CPU limits" title="Kubernetes CPU limits" loading="lazy"/>
+  <img
+    src="/img/Kubernetes-CPU-limits.webp"
+    alt="Kubernetes CPU limits"
+    title="Kubernetes CPU limits"
+    width="1140"
+    height="1284"
+    style={{ maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
   <figcaption>Source: <a href="https://home.robusta.dev/blog/stop-using-cpu-limits">For the Love of God, Stop Using CPU Limits on Kubernetes (Updated)</a></figcaption>
 </figure>
 

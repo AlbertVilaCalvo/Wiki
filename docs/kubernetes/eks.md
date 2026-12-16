@@ -1416,17 +1416,41 @@ See [Compare compute options](https://docs.aws.amazon.com/eks/latest/userguide/e
   - AWS handles EC2 provisioning, scaling, OS patching and security.
 
 <figure>
-  <img src="/img/EKS-Auto-Mode-comparison.png" alt="EKS standard vs Auto Mode" title="EKS standard vs Auto Mode" loading="lazy"/>
+  <img
+    src="/img/EKS-Auto-Mode-comparison.png"
+    alt="EKS standard vs Auto Mode"
+    title="EKS standard vs Auto Mode"
+    width="1027"
+    height="713"
+    style={{ maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
   <figcaption>Source: <a href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html">AWS</a></figcaption>
 </figure>
 
 <figure>
-  <img src="/img/EKS-without-Auto-Mode.png" alt="EKS without Auto Mode" title="EKS without Auto Mode" loading="lazy"/>
+  <img
+    src="/img/EKS-without-Auto-Mode.png"
+    alt="EKS without Auto Mode"
+    title="EKS without Auto Mode"
+    width="2256"
+    height="1146"
+    style={{ maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
   <figcaption>Source: <a href="https://aws-experience.com/emea/iberia/learning-hub/media/446c94fd-5626-42e1-a96e-5dd327f0ae2b">AWS Experience</a></figcaption>
 </figure>
 
 <figure>
-  <img src="/img/EKS-with-Auto-Mode.png" alt="EKS with Auto Mode" title="EKS with Auto Mode" loading="lazy"/>
+  <img
+    src="/img/EKS-with-Auto-Mode.png"
+    alt="EKS with Auto Mode"
+    title="EKS with Auto Mode"
+    width="2256"
+    height="1146"
+    style={{ maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
   <figcaption>Source: <a href="https://aws-experience.com/emea/iberia/learning-hub/media/446c94fd-5626-42e1-a96e-5dd327f0ae2b">AWS Experience</a></figcaption>
 </figure>
 

@@ -164,7 +164,15 @@ Examples:
 An image is a blueprint from which you create multiple container instances.
 A container has a writable filesystem on top of an read-only filesystem.
 
-<img src="/img/Docker-layers-commit.drawio.png" alt="Docker layers" title="Docker layers" width="750" loading="lazy"/>
+<img
+  src="/img/Docker-layers-commit.drawio.png"
+  alt="Docker layers"
+  title="Docker layers"
+  width="1136"
+  height="294"
+  style={{ width: '750px', maxWidth: '100%', height: 'auto' }}
+  loading="lazy"
+/>
 
 From https://docs.docker.com/get-started/docker-overview
 
@@ -200,12 +208,28 @@ You can also use https://github.com/wagoodman/dive and https://github.com/orisan
 Docker images are composed of a series of read-only layers stacked on top of each other. Each instruction in a `Dockerfile` translates to a layer in your final image. Image from https://docs.docker.com/build/cache:
 
 <p align="center">
-  <img src="/img/Docker-layers.png" alt="Docker layers" title="Docker layers" width="450" loading="lazy"/>
+  <img
+    src="/img/Docker-layers.png"
+    alt="Docker layers"
+    title="Docker layers"
+    width="1100"
+    height="744"
+    style={{ width: '450px', maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
 </p>
 
 When you run a container from an image, Docker adds a thin writable layer on top, called the "container layer". All changes made to the running container, such as writing new files, modifying existing files, and deleting files, are written to this thin writable container layer.
 
-<img src="/img/Docker-layers-commit.drawio.png" alt="Docker layers" title="Docker layers" width="750" loading="lazy"/>
+<img
+  src="/img/Docker-layers-commit.drawio.png"
+  alt="Docker layers"
+  title="Docker layers"
+  width="1136"
+  height="294"
+  style={{ width: '750px', maxWidth: '100%', height: 'auto' }}
+  loading="lazy"
+/>
 
 [See the `commit` command below](#commit) for details of how changes done in a container filesystem are recorded into an immutable image layer.
 
@@ -387,9 +411,19 @@ graph LR
 docker-compose.yaml ——`docker compose up --build`——> Application containers running ——`docker compose down --volumes`——> Containers stopped and removed
 :::
 
-<img src="/img/docker-workflow-mermaid-elk.svg" alt="Docker workflow" title="Docker workflow" width="1050" loading="lazy"/>
+<img
+  src="/img/docker-workflow-mermaid-elk.svg"
+  alt="Docker workflow"
+  title="Docker workflow"
+  width="982"
+  height="884"
+  style={{ width: '1050px', maxWidth: '100%', height: 'auto' }}
+  loading="lazy"
+/>
 
+<>
 {/* This is the source code for the Mermaid diagram above:
+
 <div style={{ backgroundColor: '#ffffff', padding: '16px' }}>
 
 ```mermaid
@@ -463,8 +497,10 @@ flowchart TD
 
     linkStyle default stroke-width:2px
 ```
+
 </div>
 */}
+</>
 
 | Image         | Container | Process |
 | ------------- | --------- | ------- |
@@ -929,7 +965,15 @@ graph TD
 
 Every time we do `run`, Docker creates a new container with its own writeable layer on top of the image's read-only layers. The writeable layers of different containers don't stack on each other. When we `commit` a container, its writeable layer becomes a new read-only (immutable) layer of a new image. If we `run` that new image we get another writeable layer on top, and we can repeat this process many times.
 
-<img src="/img/Docker-layers-commit.drawio.png" alt="Docker layers" title="Docker layers" width="750" loading="lazy"/>
+<img
+  src="/img/Docker-layers-commit.drawio.png"
+  alt="Docker layers"
+  title="Docker layers"
+  width="1136"
+  height="294"
+  style={{ width: '750px', maxWidth: '100%', height: 'auto' }}
+  loading="lazy"
+/>
 
 Docker uses a Union File System to optimize these layers, see https://stackoverflow.com/questions/32775594/why-does-docker-need-a-union-file-system. From https://en.wikipedia.org/wiki/UnionFS:
 
@@ -1102,7 +1146,15 @@ Place instructions that change infrequently (like installing dependencies) befor
 If a Docker layer changes, all subsequent layers must be rebuilt, they cannot be re-used from the build cache, even if they would build the same. Image from https://docs.docker.com/build/cache:
 
 <p align="center">
-  <img src="/img/Docker-layers-cache-invalidation.png" alt="Docker layers" title="Docker layers" width="450" loading="lazy"/>
+  <img
+    src="/img/Docker-layers-cache-invalidation.png"
+    alt="Docker layers"
+    title="Docker layers"
+    width="1262"
+    height="744"
+    style={{ width: '450px', maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
 </p>
 
 That's why **the order of instructions in the `Dockerfile` is very important for build performance**. You should place instructions that change infrequently (like installing dependencies) before instructions that change frequently (like copying your source code). For example:

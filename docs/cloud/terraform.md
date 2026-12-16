@@ -1034,7 +1034,15 @@ Without providers, Terraform can't manage any kind of infrastructure.
 Providers are plugins of the Terraform core (the `terraform` binary). The core installs the provider binaries (with `terraform init`) and communicates with providers using RPC. In turn, providers talk to cloud services using their APIs.
 
 <figure>
-  <img src="/img/terraform-plugin-overview.png" alt="Terraform providers" title="Terraform providers" width="850" loading="lazy"/>
+  <img
+    src="/img/terraform-plugin-overview.png"
+    alt="Terraform providers"
+    title="Terraform providers"
+    width="4096"
+    height="728"
+    style={{ width: '850px', maxWidth: '100%', height: 'auto' }}
+    loading="lazy"
+  />
   <figcaption>Source: <a href="https://developer.hashicorp.com/terraform/plugin">HashiCorp</a></figcaption>
 </figure>
 

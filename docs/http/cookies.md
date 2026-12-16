@@ -114,7 +114,7 @@ Note that the [Public Suffix List](https://publicsuffix.org/) changes this behav
 
 What is the difference between SameSite="Lax" and SameSite="Strict"? - https://stackoverflow.com/questions/59990864/what-is-the-difference-between-samesite-lax-and-samesite-strict
 
-<img src="https://i.stack.imgur.com/WfQ68.jpg"/>
+<img src="https://i.stack.imgur.com/WfQ68.jpg" width="2387" height="1572" style={{ maxWidth: '100%', height: 'auto' }} />
 
 What is difference between SameSite=Lax and SameSite=Strict in receiving cookies? - https://stackoverflow.com/questions/61776033/what-is-difference-between-samesite-lax-and-samesite-strict-in-receiving-cookies
 

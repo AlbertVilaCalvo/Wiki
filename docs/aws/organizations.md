@@ -10,7 +10,7 @@ The **management account** is the account that created the organization. It is a
 
 You can group accounts into Organizational Units (OU). Then you can apply SCP (service control policies) and tag policies to OUs and the root account.
 
-<img src="https://docs.aws.amazon.com/images/organizations/latest/userguide/images/AccountOuDiagram.png" />
+<img src="https://docs.aws.amazon.com/images/organizations/latest/userguide/images/AccountOuDiagram.png" width="1280" height="720" style={{ maxWidth: '100%', height: 'auto' }} />
 
 You can create an organizational CloudTrail trail that logs all events for all AWS accounts in the organization. Useful for auditing and compliance. [See docs](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html).
 

@@ -393,7 +393,7 @@ Elastic IP addresses are one method for handling **failover**, especially for **
 
 https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html
 
-<img src="https://static.packt-cdn.com/products/9781787125629/graphics/573f7f95-0362-4395-a034-058e031d4f2b.png" />
+<img src="https://static.packt-cdn.com/products/9781787125629/graphics/573f7f95-0362-4395-a034-058e031d4f2b.png" width="1752" height="870" style={{ maxWidth: '100%', height: 'auto' }} />
 
 [Stopped](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html)
 
