@@ -49,6 +49,7 @@ const sidebars: SidebarsConfig = {
   ai: [
     'ai/ai',
     'ai/ai-tools',
+    'ai/ai-code-review',
     'ai/github-copilot',
     'ai/claude',
     'ai/codex',
@@ -56,6 +57,9 @@ const sidebars: SidebarsConfig = {
     'ai/llm',
     'ai/mcp',
     'ai/rag',
+    'ai/machine-learning',
+    'ai/deep-learning',
+    'ai/natural-language-processing',
   ],
   python: ['python/python', 'python/tools', 'python/uv', 'python/fastapi'],
   js: [
