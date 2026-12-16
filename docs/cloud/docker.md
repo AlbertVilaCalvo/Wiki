@@ -209,7 +209,7 @@ When you run a container from an image, Docker adds a thin writable layer on top
 
 [See the `commit` command below](#commit) for details of how changes done in a container filesystem are recorded into an immutable image layer.
 
-This layered architecture is made possible by a Union File System (like [OverlayFS](https://en.wikipedia.org/wiki/OverlayFS), which is included in the Linux kernel and used by default by Docker, or AUFS), which merges these layers into a single, coherent filesystem for the container.
+This layered architecture is made possible by a Union File System (like [OverlayFS](https://en.wikipedia.org/wiki/OverlayFS), which is included in the Linux kernel and used by default by Docker, or [AUFS](https://en.wikipedia.org/wiki/Aufs)), which merges these layers into a single, coherent filesystem for the container.
 
 The benefits of this layered system are:
 
@@ -327,7 +327,7 @@ When you run `docker build -t myapp -f Dockerfile .`, Docker goes through the `D
 3. At the end:
 
 - You have a stack of read-only layers (from `FROM`, `RUN`, `COPY` and `ADD`).
-- Docker stores metadata like `CMD`, `ENTRYPOINT`, `ENV` in the image config JSON (not in the filesystem layers).
+- Docker stores metadata like `CMD`, `ENTRYPOINT`, `ENV` in the image config JSON (not in the filesystem layers). Use `docker inspect <image>` (or `docker images inspect <image>`) to view it.
 - The image you tagged (eg myapp:3.2) points to the top of that stack.
 
 ## Workflow
@@ -397,6 +397,10 @@ graph LR
 
 [source](https://stackoverflow.com/a/61554030/4034572)
 
+> Running it with `run --rm` flag would save you the trouble of removing the useless dead container afterward and would allow you to ignore the existence of `docker start` and `docker remove` altogether.
+
+> Once the root process is finished, the container is stopped. At this point, it is pretty much useless. One can not execute anything anymore or resurrect the container. There are basically 2 ways out of stopped state: remove the container or create a checkpoint (i.e. an image) out of stopped container to run something else. One has to run `docker remove` before launching container under the same name. _Note: this is not accurate. You can use `docker start <container>` to start an existing stopped container. To create a new container with the same name, remove or [rename](https://docs.docker.com/reference/cli/docker/container/rename/) the existing one first._
+
 ### `run` vs `start`
 
 https://stackoverflow.com/questions/34782678/difference-between-running-and-starting-a-docker-container
@@ -405,7 +409,63 @@ run = create + start
 
 You can create N clones of the same image.
 
+### `pause` vs `stop` vs `rm`
+
+In short: `pause` freezes the process (keeps memory and files), `stop` ends it (loses memory, keeps files), and `rm` deletes the container.
+
+|                         | `docker pause`                                | `docker stop`                                                                                 | `docker rm`                                                                                                 |
+| ----------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Processes               | Frozen (suspended)                            | Terminated                                                                                    | N/A (already terminated, unless `-f`, which kills a running container's processes before removing it)       |
+| Writable layer          | Kept                                          | Kept (with `docker run --rm`, Docker deletes it when the container exits)                     | **Deleted**                                                                                                 |
+| RAM (in-memory state)   | Kept                                          | **Lost**                                                                                      | N/A (already lost when the process exited)                                                                  |
+| Volumes                 | Kept mounted                                  | Kept unmounted (mounted again on `docker start`)                                              | Kept unmounted (named volumes and bind mounts are never removed; anonymous only with `rm -v` or `run --rm`) |
+| Container still exists? | Yes                                           | Yes                                                                                           | No                                                                                                          |
+| Shown in `docker ps`    | Yes, as `Up ... (Paused)`                     | Only with `-a`, as `Exited (...)`                                                             | No                                                                                                          |
+| How to resume           | `docker unpause` (resumes the same processes) | `docker start` (launches a fresh process in the same container, with the same writable layer) | Not possible (use `docker run` to create a new container with a fresh writable layer)                       |
+
+The `docker stop` column assumes the container was created without `--rm`. With `--rm`, `docker stop` also removes the container.
+
+#### [`docker pause`](https://docs.docker.com/reference/cli/docker/container/pause)
+
+Suspends all processes in the container. On Linux it uses the freezer cgroup. No signal is sent to the processes, so they are not notified.
+
+- Writable layer: kept, untouched.
+- RAM: the memory stays allocated, so the processes continue exactly where they left off after `docker unpause`. It doesn't free memory, it only stops using CPU. The kernel may still move that memory to swap.
+- Volumes: kept. The volume stays mounted (attached) and its data is untouched.
+
+A pause doesn't survive a host reboot, or a Docker daemon restart without [live restore](https://docs.docker.com/engine/daemon/live-restore/) (with it, paused containers stay paused). The processes are killed, so the frozen memory is lost, and the container ends up stopped (`Exited`), unless a [restart policy](https://docs.docker.com/engine/containers/start-containers-automatically/) starts it again with fresh processes. Its writable layer remains on disk.
+
+#### [`docker stop`](https://docs.docker.com/reference/cli/docker/container/stop/)
+
+Sends a stop signal to the main process. It is `SIGTERM` unless the image sets `STOPSIGNAL` or the container was created with `--stop-signal`. If the container is still running when the grace period expires (10 seconds by default on Linux containers), Docker sends `SIGKILL`.
+
+- Writable layer: kept on disk. After `docker start` the files you created or modified are still there.
+- RAM: freed. Everything that was only in memory (variables, caches, sessions, `tmpfs` mounts) is lost. `docker start` runs the main process again from the beginning.
+- Volumes: kept. The data stays on disk and `docker start` mounts the same volume again.
+
+Use `-t`/`--timeout` to change the grace period and `-s`/`--signal` to change the first signal.
+
+#### [`docker rm`](https://docs.docker.com/reference/cli/docker/container/rm/)
+
+Removes the container. It fails on a running or paused container, unless you use `-f`/`--force`, which kills it with `SIGKILL` (no graceful shutdown).
+
+- Writable layer: deleted, and all the changes in it are lost. The image and its read-only layers are not affected.
+- RAM: a stopped container is not using any. With `-f` it's freed when the processes are killed.
+- Volumes:
+  - Named volumes and bind mounts: always kept, unmounted, with their data intact. You can [mount them in another container](#mount-volumes-and-bind-mounts).
+  - Anonymous volumes: `docker rm -v` (or `--volumes`) removes them if no other container references them. Plain `docker rm` keeps them. You can use `docker volume ls` to find a retained volume's generated name and mount it in another container. `docker volume prune` removes unused anonymous volumes by default.
+  - With `docker run --rm`, Docker removes the container automatically when it exits, including after `docker stop`. As with `docker rm -v`, Docker removes anonymous volumes if no other container references them.
+
+To keep data after `docker rm`, store it in a [volume](#volumes) or a bind mount. To save the writable layer as a new image, use [`docker commit`](#commit) before removing the container.
+
+Single-command shortcuts:
+
+- `docker rm -f <container>` kills (`SIGKILL`) and removes the container in one step, with no graceful shutdown. To keep the graceful shutdown, run `docker stop <container> && docker rm <container>`.
+- `docker run --rm <image>` removes the container automatically when it stops, so a plain `docker stop <container>` also removes it. It is also removed if its main process exits on its own.
+
 ## CLI
+
+Reference: https://docs.docker.com/reference/cli/docker/
 
 Auto-completion and aliases:
 
@@ -430,6 +490,7 @@ docker build -t <tagname> .
 docker build --tag <tagname> .
 docker build -t <tagname>:<version> --file Dockerfile-prod .
 docker build -t <tagname>:<version> --platform linux/amd64 --file Dockerfile-prod .
+docker build -t <tagname> -e ENV_VAR=value .
 ```
 
 [List](https://docs.docker.com/reference/cli/docker/image/ls/) local images:
@@ -546,7 +607,7 @@ Stop all running containers: `docker stop $(docker ps -q)`
 
 [Remove](https://docs.docker.com/reference/cli/docker/container/rm/) a stopped container: `docker rm <container>` or `docker container rm <container>`
 
-Remove all containers: `docker rm $(docker ps -a -q)`
+Remove all containers: `docker rm $(docker ps -a -q)` or `docker rm $(docker ps -aq)`
 
 [Execute](https://docs.docker.com/reference/cli/docker/container/exec/) a command in a running container:
 
@@ -628,12 +689,16 @@ docker pull alpine:3.22
 On a directory with a `Dockerfile`, run:
 
 - Build: `docker build --tag <image-name> .`
-  - Doing `docker images` (or `docker image ls`) should show the image now
+  - Doing `docker images` (or `docker image ls`) should show the image now.
 - Run: `docker run [--rm] <image-name>`
-  - Doing `docker ps` (if running) or `docker ps -a` (if stopped) should show the container and it's ID, name etc.
-- Stop container: `docker container stop <container>` and `docker container rm <container>`
-  - Afterwards use `docker start <container-id>` or `docker start <container-name>` to start it again
-- Delete image: `docker image rm <image-id>` (get the id with `docker images` or `docker image ls`)
+  - Doing `docker ps` (if running) or `docker ps -a` (if stopped) should show the container and it's ID, name, etc.
+- Stop container: `docker container stop <container>`
+  - Afterwards use `docker start <container-id>` or `docker start <container-name>` to start it again, or `docker rm <container>` to remove it.
+- Remove container: `docker container rm <container>` or `docker rm <container>`
+  - Must be stopped before removal. In one line: `docker stop <container> && docker rm <container>`
+  - Use `-f`/`--force` to force the removal, even if running (not stopped), losing data: `docker rm -f <container>`. It kills the process with `SIGKILL`, so the app gets no chance to shut down cleanly (close connections, flush data to disk).
+  - A removed container can't be started again; use `docker run` to create a new one.
+- Delete image: `docker image rm <image-id>` (get the id with `docker images` or `docker image ls`).
 
 ### Docker Compose workflow
 
@@ -776,13 +841,33 @@ graph TD
     style Container fill:#2196F3,stroke:#333,stroke-width:2px,color:#fff
 ```
 
-Every time we do `run`, Docker adds a writeable layer on top of the base image filesystem. We can repeat this process many times, and each time we `run` we add a new writeable layer on top, which becomes immutable and can't be changed after we `commit`.
+Every time we do `run`, Docker creates a new container with its own writeable layer on top of the image's read-only layers. The writeable layers of different containers don't stack on each other. When we `commit` a container, its writeable layer becomes a new read-only (immutable) layer of a new image. If we `run` that new image we get another writeable layer on top, and we can repeat this process many times.
 
 <img src="/img/Docker-layers-commit.drawio.png" alt="Docker layers" title="Docker layers" width="750" loading="lazy"/>
 
 Docker uses a Union File System to optimize these layers, see https://stackoverflow.com/questions/32775594/why-does-docker-need-a-union-file-system. From https://en.wikipedia.org/wiki/UnionFS:
 
 > Docker uses file systems inspired by Unionfs, such as [Aufs](https://en.wikipedia.org/wiki/Aufs), to layer Docker images. As actions are done to a base image, layers are created and documented, such that each layer fully describes how to recreate an action. This strategy enables Docker's lightweight images, as only layer updates need to be propagated (compared to full VMs, for example).
+
+### Inspect
+
+https://docs.docker.com/reference/cli/docker/inspect/
+
+`docker inspect <image>` or `docker inspect <container>`
+
+Display information like Id, Name, Env, Args, Entrypoint, Cmd, Layers, Volumes, Os...
+
+### Network
+
+Docker containers have their own network stack, separate from the host machine. By default, Docker creates a bridge network and attaches containers to it. Containers can communicate with each other using this network, and you can also expose container ports to the host machine to allow external access.
+
+Common network-related commands:
+
+- `docker network ls` - List all networks.
+- `docker network inspect <network>` - Inspect a specific network.
+- `docker network create <network>` - Create a new network.
+- `docker network connect <network> <container>` - Connect a container to a network.
+- `docker network disconnect <network> <container>` - Disconnect a container from a network.
 
 ## Dockerfile
 
@@ -1047,7 +1132,7 @@ _A single `RUN` command also has the advantage that it creates one layer instead
 #### Cleaning with multiple `RUN` gotcha
 
 :::warning
-Deleting in later layers doesn’t shrink images.
+Deleting in later layers doesn't shrink images.
 To reduce size, you must remove unnecessary files in the same layer they were created.
 :::
 
@@ -1097,7 +1182,7 @@ fedora-git   2         6658e85700cd   2 minutes ago        768MB <-- Same size t
 fedora-git   1         607909e711b8   2 minutes ago        768MB
 ```
 
-The size of fedora-git:1 and fedora-git:2 is the same because Dockerfile2 does the clean operations in two extra layers (one for `dnf clean all` and another for `rm -rf /var/cache/yum`). The files removed will not be present in the final image filesystem, but the cache files are still "baked" inside the layer that does `RUN dnf install -y git` and cannot be reclaimed in later layers, so it’s still part of the final image size.
+The size of fedora-git:1 and fedora-git:2 is the same because Dockerfile2 does the clean operations in two extra layers (one for `dnf clean all` and another for `rm -rf /var/cache/yum`). The files removed will not be present in the final image filesystem, but the cache files are still "baked" inside the layer that does `RUN dnf install -y git` and cannot be reclaimed in later layers, so it's still part of the final image size.
 
 This also makes the build slower, see https://www.docker.com/blog/introduction-to-heredocs-in-dockerfiles/
 
@@ -1182,7 +1267,7 @@ If any file changes (even just adding a comment), the cache is invalidated and `
 
 ```shell
 COPY package*.json ./
-# This step (the node_modules folder) gets cached if package*.json don’t change
+# This step (the node_modules folder) gets cached if package*.json don't change
 RUN npm install
 ```
 
@@ -1226,6 +1311,15 @@ https://stackoverflow.com/questions/72971015/is-there-any-cache-advantage-to-usi
 ### `ARG` vs `ENV`
 
 https://stackoverflow.com/questions/39597925/how-do-i-set-environment-variables-during-the-build-in-docker
+
+Use `docker inspect <image>` (or `docker images inspect <image>`) to view the environment variables set in the image.
+
+### `EXPOSE`
+
+https://docs.docker.com/reference/dockerfile/#expose
+
+Serves as _documentation_ to inform Docker and users which network ports the container application listens on at runtime. ⁠
+It does not automatically publish or map these ports to the host system. To actually make these ports accessible from the host machine or external network, you must use the `-p` flag during the `docker run` command to map specific host and container ports.
 
 ### `LABEL`
 
@@ -1358,6 +1452,46 @@ You can have multiple .dockerignore files, for example `.dockerignore.prod` (exc
 ## Volumes
 
 Containers are started and stopped as required (ie they have a lifecycle). Volumes provide persistent data storage to containers, independent of its lifecycle. Volumes can be shared with many containers. They avoid increasing the container size.
+
+```shell
+docker volume create <volume-name>
+docker volume ls
+docker volume inspect <volume-name>
+docker volume rm <volume-name>
+docker volume prune # Remove unused anonymous volumes
+```
+
+### Volumes vs bind mounts
+
+A bind mount mounts a folder you pick on the host. A volume is storage that Docker creates and manages for you.
+
+|                              | Docker volume                                                                                                                                                                                                         | Bind mount                                                                                                                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| What it is                   | Persistent storage managed by Docker.                                                                                                                                                                                 | A file or directory from the Docker host that you mount into a container.                                                                                                                              |
+| Where the data lives         | Docker manages the storage location. With the default driver, volumes live in Docker's storage area on Linux or inside the Docker Desktop VM on macOS.                                                                | At the host path you choose, such as `~/project/src`. With a remote daemon, the path refers to the daemon's host.                                                                                      |
+| How you refer to it          | By name, such as `app-data`. Docker generates a name for anonymous volumes.                                                                                                                                           | By the source file or directory path.                                                                                                                                                                  |
+| How you create it            | Use `docker volume create`, or let Docker create it when a container first references it.                                                                                                                             | Specify the host file or directory to mount.                                                                                                                                                           |
+| How you manage it            | Use commands such as `docker volume ls`, `inspect`, `rm`, and `prune`.                                                                                                                                                | Use the host's filesystem tools.                                                                                                                                                                       |
+| Access from the host         | Typically accessed through a container that mounts the volume.                                                                                                                                                        | Host tools and the container see the same files. A writable mount lets the container modify or delete those files. For read-only access, use `:ro` with `-v` or `readonly` (also `ro`) with `--mount`. |
+| Initial content              | Docker copies files already at the container path into an empty volume by default. Use `volume-nocopy` to skip the copy. If the volume already contains files, the container sees the volume's contents at that path. | The container sees the host file or directory at the mount path. If you mount an empty host directory, the path looks empty even if the image contains files there. Those files remain in the image.   |
+| After removing the container | Named volumes survive. Plain `docker rm` also keeps anonymous volumes. `docker rm -v` and `docker run --rm` remove associated anonymous volumes if no other container references them.                                | The host files stay at their original path.                                                                                                                                                            |
+| Moving to another host       | Create the local volume on the new host and transfer its data. A volume driver can provide shared storage across hosts.                                                                                               | The source path must be available on the new host with suitable permissions.                                                                                                                           |
+| Typical use                  | Persist application data, such as database files, across container replacements.                                                                                                                                      | Share source code for live reload, or supply configuration files from the host.                                                                                                                        |
+
+### Mount volumes and bind mounts
+
+Use `-v`/`--volume` or `--mount` (more explicit) with `docker run`:
+
+```shell
+# Named volume
+docker run -v <volume-name>:<container-path> <image>
+docker run --mount type=volume,source=<volume-name>,target=<container-path> <image>
+# Bind mount (host directory)
+docker run -v <host-path>:<container-path> <image>
+docker run --mount type=bind,source=<host-path>,target=<container-path> <image>
+```
+
+If the host path of a bind mount doesn't exist, `-v` creates it as a directory, whereas `--mount` fails with `bind source path does not exist` (unless you add the `bind-create-src` option).
 
 ## Docker Compose
 
