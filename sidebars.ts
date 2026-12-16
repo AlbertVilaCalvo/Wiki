@@ -61,7 +61,13 @@ const sidebars: SidebarsConfig = {
     'ai/deep-learning',
     'ai/natural-language-processing',
   ],
-  python: ['python/python', 'python/tools', 'python/uv', 'python/fastapi'],
+  python: [
+    'python/python',
+    'python/tools',
+    'python/uv',
+    'python/ruff',
+    'python/fastapi',
+  ],
   js: [
     'javascript/javascript',
     'javascript/array',
