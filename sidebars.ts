@@ -275,6 +275,7 @@ const sidebars: SidebarsConfig = {
   misc: [
     'misc/battery',
     'misc/macos',
+    'misc/firefox',
     'misc/hosts',
     'misc/youtube-dl',
     'misc/markdown',
